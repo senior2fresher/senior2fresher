@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senior2Fresher — Campus Book Lending</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2541;
+    --ink-soft:#3A4664;
+    --paper:#F7F6F2;
+    --paper-card:#FFFFFF;
+    --brass:#A9772E;
+    --brass-light:#F1E4CC;
+    --green:#3F6D4E;
+    --green-light:#E4EEE7;
+    --red:#9B4444;
+    --red-light:#F4E4E4;
+    --line:#DEDBD1;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(28,37,65,0.06), 0 8px 24px rgba(28,37,65,0.06);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+  ::selection{background:var(--brass-light);}
+  :focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+
+  /* Layout shell */
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+  .app{display:none;}
+  .app.active{display:block;}
+
+  /* Top nav */
+  header.topnav{
+    position:sticky; top:0; z-index:40;
+    background:rgba(247,246,242,0.9);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topnav-inner{
+    max-width:1080px;margin:0 auto;padding:16px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:600;font-size:20px;}
+  .brand .mark{
+    width:30px;height:30px;border-radius:6px;background:var(--ink);
+    color:var(--brass-light); display:flex;align-items:center;justify-content:center;
+    font-size:13px; font-weight:700; font-family:'IBM Plex Mono',monospace;
+  }
+  nav.tabs{display:flex;gap:4px;}
+  nav.tabs button{
+    background:none;border:none;padding:8px 14px;border-radius:8px;
+    font-size:14px;font-weight:600;color:var(--ink-soft);
+  }
+  nav.tabs button.active{background:var(--ink);color:#fff;}
+  nav.tabs button:hover:not(.active){background:#EBE8DF;}
+  .who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-soft);}
+  .avatar{
+    width:30px;height:30px;border-radius:50%;background:var(--brass);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;
+  }
+  .avatar.has-img{padding:0;background:transparent;overflow:hidden;}
+  .avatar.has-img img{width:100%;height:100%;object-fit:cover;display:block;}
+  .trust-pill{
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--green-light);color:var(--green);
+    padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;
+  }
+
+  /* Hero */
+  .hero{padding:64px 0 40px;position:relative;overflow:hidden;}
+  .hero-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;align-items:center;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--brass); font-weight:500;margin-bottom:14px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:'';width:16px;height:1px;background:var(--brass);}
+  .hero h1{font-size:52px;line-height:1.05;font-weight:600;}
+  .hero h1 em{font-style:normal;color:var(--brass);}
+  .hero p.lede{font-size:17px;color:var(--ink-soft);max-width:480px;margin-top:18px;line-height:1.6;}
+  .hero-cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;}
+  .btn{
+    padding:12px 22px;border-radius:8px;border:none;font-size:14px;font-weight:600;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-primary:hover{box-shadow:0 4px 14px rgba(28,37,65,0.25);}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn-brass{background:var(--brass);color:#fff;}
+  .btn-brass:hover{box-shadow:0 4px 14px rgba(169,119,46,0.35);}
+  .btn-sm{padding:8px 14px;font-size:13px;border-radius:7px;}
+  .btn[disabled]{opacity:0.45;cursor:not-allowed;}
+
+  /* the ledger card (signature element) */
+  .ledger{
+    background:var(--paper-card); border:1px solid var(--line); border-radius:14px;
+    padding:22px; box-shadow:var(--shadow); position:relative;
+  }
+  .ledger::before{
+    content:'S2F • LOAN CARD';
+    position:absolute; top:-11px; left:22px; background:var(--ink); color:var(--brass-light);
+    font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.08em;
+    padding:4px 10px; border-radius:5px;
+  }
+  .ledger-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line);}
+  .ledger-row:last-child{border-bottom:none;}
+  .ledger-book{font-family:'Fraunces',serif;font-weight:600;font-size:15px;}
+  .ledger-meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .stamp{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;
+    padding:4px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;
+  }
+  .stamp.available{background:var(--green-light);color:var(--green);}
+  .stamp.requested{background:var(--brass-light);color:var(--brass);}
+  .stamp.lent{background:#E6E9F2;color:var(--ink-soft);}
+  .stamp.returned{background:#EDEBE5;color:#8B8676;}
+  .stamp.overdue{background:var(--red-light);color:var(--red);}
+
+  section{padding:40px 0;}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;gap:16px;flex-wrap:wrap;}
+  .section-head h2{font-size:26px;font-weight:600;}
+  .section-sub{color:var(--ink-soft);font-size:14px;margin-top:4px;}
+
+  /* search + filters */
+  .searchbar{
+    display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;
+  }
+  .searchbar input[type=text]{
+    flex:1;min-width:220px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);
+    font-size:14px;background:#fff;
+  }
+  .searchbar select{
+    padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px;
+  }
+
+  .book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+  .book-card{
+    background:var(--paper-card);border:1px solid var(--line);border-radius:12px;padding:18px;
+    display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    cursor:pointer;
+  }
+    .book-card{transition:transform .15s cubic-bezier(.2,.8,.3,1),box-shadow .15s ease,border-color .15s ease;}
+  .book-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 4px 10px rgba(28,37,65,0.08), 0 16px 32px rgba(28,37,65,0.12);
+    border-color:#CBC6B6;
+  }
+  .book-card mark{background:var(--brass-light);color:var(--ink);border-radius:3px;padding:0 2px;}
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+  .chip{
+    padding:6px 13px;border-radius:20px;border:1px solid var(--line);background:#fff;
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--brass);color:var(--brass);}
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0;}
+  .stat-card{
+    background:var(--paper-card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;box-shadow:var(--shadow);
+  }
+  .stat-num{font-family:'Fraunces',serif;font-weight:600;font-size:30px;color:var(--ink);line-height:1;}
+  .stat-label{font-size:12px;color:var(--ink-soft);margin-top:6px;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;}
+  @media(max-width:820px){ .stats-bar{grid-template-columns:repeat(2,1fr);} }
+  .book-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .book-title{font-family:'Fraunces',serif;font-weight:600;font-size:17px;line-height:1.3;}
+  .book-sub{font-size:12px;color:var(--ink-soft);margin-top:3px;}
+  .book-owner{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);margin-top:4px;}
+  .book-actions{margin-top:auto;display:flex;gap:8px;}
+  .empty{
+    text-align:center;padding:50px 20px;color:var(--ink-soft);border:1px dashed var(--line);border-radius:12px;
+  }
+
+  /* journey strip */
+  .journey{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .journey-step{background:var(--paper-card);border:1px solid var(--line);border-radius:12px;padding:18px;}
+  .journey-num{font-family:'IBM Plex Mono',monospace;color:var(--brass);font-size:12px;font-weight:600;}
+  .journey-step h3{font-size:16px;margin-top:6px;}
+  .journey-step p{font-size:13px;color:var(--ink-soft);margin-top:6px;line-height:1.5;}
+
+  /* forms */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(28,37,65,0.4);display:none;
+    align-items:center;justify-content:center;z-index:100;padding:20px;
+  }
+  .modal-backdrop.active{display:flex;}
+  .modal{
+    background:#fff;border-radius:14px;padding:28px;max-width:420px;width:100%;
+    box-shadow:0 20px 60px rgba(28,37,65,0.25);
+  }
+  .modal h3{font-size:20px;margin-bottom:6px;}
+  .modal p.hint{font-size:13px;color:var(--ink-soft);margin-bottom:18px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;}
+  .field input,.field select{
+    width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--line);font-size:14px;background:var(--paper);
+  }
+  .modal-actions{display:flex;gap:10px;margin-top:20px;}
+  .modal-actions .btn{flex:1;}
+  .close-x{position:absolute;top:16px;right:16px;background:none;border:none;font-size:18px;color:var(--ink-soft);}
+
+  /* dashboard */
+  .dash-tabs{display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--line);}
+  .dash-tabs button{background:none;border:none;padding:10px 4px;margin-right:20px;font-size:14px;font-weight:600;color:var(--ink-soft);border-bottom:2px solid transparent;}
+  .dash-tabs button.active{color:var(--ink);border-bottom-color:var(--brass);}
+  .loan-list{display:flex;flex-direction:column;gap:10px;}
+  .loan-item{
+    background:var(--paper-card);border:1px solid var(--line);border-radius:10px;
+    padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .loan-left{display:flex;flex-direction:column;gap:3px;}
+  .loan-title{font-family:'Fraunces',serif;font-weight:600;font-size:15px;}
+  .loan-sub{font-size:12px;color:var(--ink-soft);}
+  .loan-right{display:flex;align-items:center;gap:10px;}
+
+  /* notifications */
+  .notif-list{display:flex;flex-direction:column;gap:1px;background:var(--line);border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+  .notif-item{background:var(--paper-card);padding:14px 18px;font-size:13.5px;display:flex;justify-content:space-between;gap:12px;}
+  .notif-time{color:var(--ink-soft);font-size:11.5px;white-space:nowrap;font-family:'IBM Plex Mono',monospace;}
+
+  footer{padding:40px 0 60px;text-align:center;color:var(--ink-soft);font-size:13px;}
+
+  @media(max-width:820px){
+    .hero-grid{grid-template-columns:1fr;}
+    .hero h1{font-size:38px;}
+    .journey{grid-template-columns:repeat(2,1fr);}
+    nav.tabs{display:none;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto !important; transition:none !important;}
+  }
+
+  /* login screen */
+  #loginScreen{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .login-card{
+    background:var(--paper-card);border:1px solid var(--line);border-radius:16px;padding:36px;
+    max-width:400px;width:100%;box-shadow:var(--shadow);
+  }
+  .login-card .brand{margin-bottom:6px;}
+  .login-card p.hint{color:var(--ink-soft);font-size:14px;margin-bottom:22px;}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;font-size:13.5px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.2); z-index:200; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+
+  @keyframes pulseTrust{ 0%{transform:scale(1);} 40%{transform:scale(1.18);} 100%{transform:scale(1);} }
+  .trust-pill.bump{animation:pulseTrust .5s ease;}
+
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;}
+  .detail-field{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;}
+  .detail-field .k{font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-soft);font-weight:600;}
+  .detail-field .v{font-size:14px;margin-top:3px;font-weight:600;}
+
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  .book-card, .journey-step, .stat-card{ animation:fadeUp .4s ease both; }
+
+  /* Star ratings */
+  .star-input{display:flex;gap:4px;}
+  .star-input button{
+    background:none;border:none;font-size:26px;line-height:1;padding:2px;color:#D9D4C4;
+    transition:transform .1s ease, color .1s ease;
+  }
+  .star-input button:hover{transform:scale(1.12);}
+  .star-input button.filled{color:var(--brass);}
+  .stars-display{color:var(--brass);letter-spacing:1px;font-size:13px;}
+  .stars-display .empty{color:#D9D4C4;}
+
+  /* Cover thumbnails */
+  .book-cover{
+    width:52px;height:72px;border-radius:5px;object-fit:cover;flex-shrink:0;
+    border:1px solid var(--line);box-shadow:0 1px 3px rgba(28,37,65,0.12);
+    background:linear-gradient(135deg,var(--ink),var(--ink-soft));
+    display:flex;align-items:center;justify-content:center;
+    color:var(--brass-light);font-family:'Fraunces',serif;font-weight:700;font-size:18px;
+  }
+  .book-cover img{width:100%;height:100%;object-fit:cover;border-radius:4px;}
+  .book-top-with-cover{display:flex;gap:12px;align-items:flex-start;}
+  .cover-upload-row{display:flex;gap:14px;align-items:flex-start;}
+  .cover-preview{
+    width:64px;height:88px;border-radius:6px;border:1px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-soft);
+    text-align:center;overflow:hidden;flex-shrink:0;background:var(--paper);
+  }
+  .cover-preview img{width:100%;height:100%;object-fit:cover;}
+  .cover-large{
+    width:100%;max-width:180px;border-radius:8px;box-shadow:0 4px 16px rgba(28,37,65,0.26);
+    margin:0 auto 14px;display:block;
+  }
+
+  .contact-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .contact-row .btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+  .badge{
+    display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;
+    padding:0 4px;border-radius:20px;background:var(--red);color:#fff;font-size:10px;font-weight:700;
+    margin-left:6px;vertical-align:middle;
+  }
+  #syncPill.spin{animation:spin 0.7s linear;}
+  @keyframes spin{ from{opacity:.4;} to{opacity:1;} }
+  .who-menu-backdrop{position:fixed;inset:0;z-index:55;}
+  .loading-row{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-size:13px;padding:30px 0;justify-content:center;}
+  .spinner{
+    width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--brass);
+    animation:spinner .7s linear infinite;
+  }
+  @keyframes spinner{ to{transform:rotate(360deg);} }
+
+  /* ===================== 3D / MOTION LAYER ===================== */
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  @keyframes spinY{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+  @keyframes auroraMove{0%{transform:translate3d(-6%,-4%,0) scale(1)}50%{transform:translate3d(6%,4%,0) scale(1.15)}100%{transform:translate3d(-6%,-4%,0) scale(1)}}
+  @keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(26px) rotateX(8deg)}to{opacity:1;transform:none}}
+
+  /* aurora / depth background behind hero */
+  .hero::before,.hero::after{
+    content:'';position:absolute;border-radius:50%;filter:blur(48px);opacity:.45;pointer-events:none;z-index:0;
+  }
+  .hero::before{width:520px;height:520px;left:-160px;top:-180px;background:radial-gradient(circle,rgba(169,119,46,.45),transparent 70%);animation:auroraMove 12s ease-in-out infinite;}
+  .hero::after{width:460px;height:460px;right:-140px;bottom:-200px;background:radial-gradient(circle,rgba(63,109,78,.35),transparent 70%);animation:auroraMove 14s ease-in-out infinite reverse;}
+  .hero .wrap{position:relative;z-index:1;}
+
+  /* scroll reveal */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .32s cubic-bezier(.2,.8,.3,1),transform .32s cubic-bezier(.2,.8,.3,1);will-change:opacity,transform;}
+  .reveal.in{opacity:1;transform:none;}
+
+  /* generic 3D tilt */
+  .tilt3d{transform-style:preserve-3d;transition:transform .12s linear,box-shadow .15s ease;will-change:transform;}
+  .tilt3d>*{transform:translateZ(28px);}
+
+  /* hero 3D book stage */
+  .stage3d{perspective:1200px;display:flex;flex-direction:column;align-items:center;gap:26px;}
+  .book3d{
+    position:relative;width:180px;height:250px;transform-style:preserve-3d;
+    animation:floaty 3.4s ease-in-out infinite;
+    transform:rotateX(8deg) rotateY(-26deg);
+    transition:transform .2s ease-out;
+  }
+  .book3d .face{position:absolute;inset:0;border-radius:4px 8px 8px 4px;backface-visibility:hidden;}
+  .book3d .front{
+    background:linear-gradient(145deg,#243059,#1C2541 60%);
+    box-shadow:inset 0 0 0 1px rgba(241,228,204,.18);
+    transform:translateZ(22px);
+    padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;color:var(--brass-light);
+    overflow:hidden;
+  }
+  .book3d .front::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);
+    background-size:200% 100%;animation:shine 2.6s linear infinite;
+  }
+  .book3d .front .b-title{font-family:'Fraunces',serif;font-size:22px;line-height:1.15;font-weight:600;}
+  .book3d .front .b-mono{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--brass);}
+  .book3d .back{background:#161d33;transform:translateZ(-22px) rotateY(180deg);}
+  .book3d .spine{
+    width:44px;left:-22px;background:linear-gradient(180deg,var(--brass),#7d571f);
+    transform:rotateY(-90deg) translateZ(22px);border-radius:6px 0 0 6px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .book3d .spine span{
+    writing-mode:vertical-rl;transform:rotate(180deg);font-family:'IBM Plex Mono',monospace;
+    font-size:10px;letter-spacing:.22em;color:#fff;
+  }
+  .book3d .pages{
+    width:44px;right:-22px;background:repeating-linear-gradient(180deg,#fff,#fff 2px,#e6e2d6 3px);
+    transform:rotateY(90deg) translateZ(158px);border-radius:0 6px 6px 0;
+  }
+  .book3d .shadow{
+    position:absolute;left:50%;bottom:-38px;width:190px;height:26px;transform:translateX(-50%) rotateX(84deg);
+    background:radial-gradient(ellipse,rgba(28,37,65,.34),transparent 70%);filter:blur(6px);
+  }
+  .orbit{
+    position:absolute;inset:-46px;border:1px dashed rgba(169,119,46,.4);border-radius:50%;
+    transform:rotateX(74deg);animation:spinY 9s linear infinite;pointer-events:none;
+  }
+
+  /* ===================== SLIDES / CAROUSEL ===================== */
+  .slides-sec{position:relative;overflow:hidden;padding-top:26px;padding-bottom:10px;}
+  .deck{perspective:1500px;position:relative;height:340px;margin-top:8px;}
+  .deck-track{position:absolute;inset:0;transform-style:preserve-3d;}
+  .slide{
+    position:absolute;top:0;left:50%;width:min(620px,86%);height:300px;margin-left:min(-310px,-43%);
+    background:var(--paper-card);border:1px solid var(--line);border-radius:18px;padding:30px 32px;
+    box-shadow:var(--shadow);transition:transform .34s cubic-bezier(.2,.8,.3,1),opacity .28s ease;
+    display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
+    backface-visibility:hidden;
+  }
+  .slide .s-kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:600;}
+  .slide h3{font-size:28px;font-weight:600;margin-top:10px;line-height:1.15;}
+  .slide p{font-size:15px;color:var(--ink-soft);line-height:1.6;margin-top:10px;max-width:52ch;}
+  .slide .s-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .slide .s-num{font-family:'IBM Plex Mono',monospace;font-size:44px;color:var(--brass-light);position:absolute;right:26px;top:18px;font-weight:600;}
+  .deck-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;}
+  .deck-btn{
+    width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);
+    font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s ease;
+  }
+  .deck-btn:hover{background:var(--ink);color:#fff;transform:translateY(-2px);}
+  .dots{display:flex;gap:8px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--line);border:none;padding:0;transition:all .25s ease;}
+  .dot.active{background:var(--brass);width:26px;border-radius:20px;}
+
+  /* marquee ticker */
+  .ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-top:8px;background:rgba(255,255,255,.5);}
+  .ticker-track{display:flex;gap:40px;width:max-content;animation:tick 16s linear infinite;}
+  .ticker-track span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* card depth upgrades */
+  .book-card,.stat-card,.journey-step{transform-style:preserve-3d;}
+  .journey-step{transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .16s ease;}
+  .journey-step:hover{transform:translateY(-6px) rotateX(4deg);box-shadow:0 18px 36px rgba(28,37,65,.14);}
+  .stat-card{transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .16s ease;}
+  .stat-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 16px 34px rgba(28,37,65,.13);}
+  .login-card{animation:riseIn .35s cubic-bezier(.2,.8,.3,1) both;}
+
+  @media(max-width:820px){
+    .deck{height:400px}.slide{height:360px;padding:24px}.slide h3{font-size:23px}
+    .book3d{width:150px;height:210px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .book3d,.orbit,.ticker-track,.hero::before,.hero::after,.book3d .front::after{animation:none !important;}
+    .reveal{opacity:1;transform:none;}
+  }
+
+  /* ============ ANIMATED 3D BACKGROUND ============ */
+  body{background:transparent;}
+  .bg-scene{
+    position:fixed; inset:0; z-index:-2; overflow:hidden;
+    background:
+      radial-gradient(900px 700px at 12% 8%, rgba(169,119,46,0.30), transparent 60%),
+      radial-gradient(800px 640px at 88% 12%, rgba(63,109,78,0.28), transparent 62%),
+      radial-gradient(900px 720px at 50% 100%, rgba(28,37,65,0.26), transparent 65%),
+      linear-gradient(160deg,#FBFAF6 0%,#F4F1E9 45%,#EEF1F4 100%);
+  }
+  .bg-scene::after{
+    content:''; position:absolute; inset:0;
+    background-image:linear-gradient(rgba(28,37,65,0.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(28,37,65,0.045) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(80% 60% at 50% 30%,#000,transparent 78%);
+    -webkit-mask-image:radial-gradient(80% 60% at 50% 30%,#000,transparent 78%);
+  }
+  .blob{
+    position:absolute; border-radius:50%; filter:blur(46px); opacity:.7;
+    will-change:transform; animation:drift 22s ease-in-out infinite alternate;
+  }
+  .blob.b1{width:460px;height:460px;left:-120px;top:-80px;background:radial-gradient(circle,#E9C079,transparent 70%);}
+  .blob.b2{width:520px;height:520px;right:-140px;top:120px;background:radial-gradient(circle,#8FC0A9,transparent 70%);animation-duration:27s;animation-direction:alternate-reverse;}
+  .blob.b3{width:600px;height:600px;left:30%;bottom:-260px;background:radial-gradient(circle,#9FB3E5,transparent 70%);animation-duration:31s;}
+  @keyframes drift{
+    from{transform:translate3d(0,0,0) scale(1);}
+    to{transform:translate3d(60px,-50px,0) scale(1.18);}
+  }
+  .float-layer{position:absolute;inset:0;perspective:1000px;}
+  .fbook{
+    position:absolute; width:52px; height:70px; transform-style:preserve-3d;
+    will-change:transform; opacity:.75;
+    animation:floatUp linear infinite;
+  }
+  .fbook i{position:absolute;inset:0;border-radius:3px;display:block;}
+  .fbook .cover{background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 10px 22px rgba(28,37,65,0.22);}
+  .fbook .cover::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:4px;background:rgba(255,255,255,.35);}
+  .fbook .cover::after{content:'';position:absolute;left:14px;right:8px;top:14px;height:3px;border-radius:2px;
+    background:rgba(255,255,255,.6);box-shadow:0 8px 0 rgba(255,255,255,.45),0 16px 0 rgba(255,255,255,.3);}
+  .fbook .pages{transform:translateZ(-8px);background:linear-gradient(90deg,#fff,#E7E3D8);border-radius:2px;}
+  @keyframes floatUp{
+    from{transform:translate3d(0,110vh,0);}
+    to{transform:translate3d(0,-25vh,0);}
+  }
+  .fbook .inner{
+    position:absolute;inset:0;transform-style:preserve-3d;
+    animation:tumble 12s linear infinite;
+  }
+  @keyframes tumble{
+    from{transform:rotateX(0) rotateY(0) rotateZ(-8deg);}
+    to{transform:rotateX(360deg) rotateY(360deg) rotateZ(352deg);}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .blob,.fbook,.fbook .inner{animation:none !important;}
+    .fbook{opacity:.35;}
+  }
+
+  /* ============ INTERACTIVE LOGIN ============ */
+  #loginScreen{perspective:1400px;}
+  .login-stage{
+    display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;
+    max-width:960px;width:100%;
+  }
+  .login-pitch{animation:riseIn .5s cubic-bezier(.2,.8,.3,1) both;}
+  .login-pitch .eyebrow{margin-bottom:14px;}
+  .login-pitch h1{font-size:44px;line-height:1.05;}
+  .login-pitch h1 em{font-style:normal;background:linear-gradient(100deg,var(--brass),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .login-pitch p{color:var(--ink-soft);font-size:15.5px;line-height:1.6;margin-top:14px;max-width:400px;}
+  .login-stack{position:relative;height:190px;margin-top:26px;perspective:800px;}
+  .ls-book{
+    position:absolute;left:0;top:0;width:78px;height:106px;border-radius:4px;
+    transform-style:preserve-3d;box-shadow:0 14px 26px rgba(28,37,65,.18);
+    background:linear-gradient(135deg,var(--c1),var(--c2));
+    animation:lsFloat 4.6s ease-in-out infinite;
+  }
+  .ls-book::after{content:'';position:absolute;left:9px;top:0;bottom:0;width:5px;background:rgba(255,255,255,.35);}
+  .ls-book span{position:absolute;left:18px;right:10px;top:16px;height:3px;border-radius:2px;background:rgba(255,255,255,.65);
+    box-shadow:0 9px 0 rgba(255,255,255,.45),0 18px 0 rgba(255,255,255,.3);}
+  @keyframes lsFloat{0%,100%{transform:translateY(0) rotateY(-18deg) rotateZ(-4deg);}50%{transform:translateY(-14px) rotateY(-8deg) rotateZ(2deg);}}
+
+  .login-card{
+    position:relative;
+    background:linear-gradient(rgba(255,255,255,.94),rgba(255,255,255,.94)) padding-box,
+      linear-gradient(120deg,var(--brass),var(--green),#5C6BA0,var(--brass)) border-box;
+    background-size:auto, 300% 300%;
+    animation:borderFlow 7s linear infinite;
+    border:1.5px solid transparent;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 24px 60px rgba(28,37,65,.16);
+    transform-style:preserve-3d;
+    transition:box-shadow .2s ease;
+    max-width:none;
+  }
+  @keyframes borderFlow{to{background-position:0 0,300% 0;}}
+  .login-card .glare{
+    position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;
+    background:radial-gradient(340px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.75),transparent 60%);
+    transition:opacity .2s ease;
+  }
+  .login-card:hover .glare{opacity:1;}
+  .login-card .field,.login-card > button,.login-card .brand,.login-card p.hint{
+    animation:riseIn .4s cubic-bezier(.2,.8,.3,1) both;
+  }
+  .login-card .field:nth-of-type(1){animation-delay:.06s}
+  .login-card .field:nth-of-type(2){animation-delay:.12s}
+  .login-card .field:nth-of-type(3){animation-delay:.18s}
+  .login-card .field:nth-of-type(4){animation-delay:.24s}
+  .login-card > button{animation-delay:.3s}
+  .login-card .field input,.login-card .field select{
+    transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease,background .16s ease;
+  }
+  .login-card .field input:focus,.login-card .field select:focus{
+    border-color:var(--brass);box-shadow:0 0 0 4px rgba(169,119,46,.16);transform:translateY(-1px);outline:none;background:#fff;
+  }
+  .login-card .field.ok input{border-color:var(--green);background:linear-gradient(0deg,rgba(228,238,231,.55),rgba(228,238,231,.55));}
+  .login-card .field.ok label::after{content:' ✓';color:var(--green);}
+  .login-progress{height:4px;border-radius:99px;background:#E7E4DA;overflow:hidden;margin:2px 0 18px;}
+  .login-progress i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--brass),var(--green));transition:width .3s cubic-bezier(.2,.8,.3,1);}
+  #loginBtn{position:relative;overflow:hidden;transition:transform .14s ease,box-shadow .16s ease;}
+  #loginBtn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(28,37,65,.24);}
+  #loginBtn:active{transform:translateY(0) scale(.99);}
+  #loginBtn .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);
+    transform:translate(-50%,-50%) scale(0);animation:rip .55s ease-out forwards;pointer-events:none;}
+  @keyframes rip{to{transform:translate(-50%,-50%) scale(14);opacity:0;}}
+  #otpTimer.otp-timer-warn{color:var(--red);font-weight:600;}
+  #emailHint.invalid{color:var(--red);}
+  @media(max-width:880px){
+    .login-stage{grid-template-columns:1fr;gap:28px;max-width:420px;}
+    .login-pitch h1{font-size:32px;}
+    .login-stack{display:none;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .ls-book,.login-card{animation:none !important;}
+  }
+
+</style>
+</head>
+<body>
+
+<div class="bg-scene" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <div class="float-layer" id="floatLayer"></div>
+</div>
+
+
+<!-- LOGIN -->
+<div id="loginScreen">
+ <div class="login-stage">
+  <div class="login-pitch">
+    <div class="eyebrow">Campus-verified lending</div>
+    <h1>Pass your books <em>forward</em>.</h1>
+    <p>Seniors list what they've finished. Freshers borrow it the same week. No middlemen, no shipping, no cost — just your campus.</p>
+    <div class="login-stack">
+      <div class="ls-book" style="--c1:#A9772E;--c2:#E9C079;left:0;top:44px;animation-delay:0s"><span></span></div>
+      <div class="ls-book" style="--c1:#3F6D4E;--c2:#8FC0A9;left:72px;top:12px;animation-delay:.5s"><span></span></div>
+      <div class="ls-book" style="--c1:#1C2541;--c2:#5C6BA0;left:146px;top:56px;animation-delay:1s"><span></span></div>
+      <div class="ls-book" style="--c1:#9B4444;--c2:#D98C8C;left:218px;top:22px;animation-delay:1.5s"><span></span></div>
+    </div>
+  </div>
+  <div class="login-card" id="loginCard">
+    <div class="glare"></div>
+    <div class="brand"><div class="mark">S2F</div> Senior2Fresher</div>
+
+    <!-- STEP 1: details -->
+    <div id="loginDetails">
+      <p class="hint">Campus book lending. We'll email a one-time code to your official BMU email to verify it's you.</p>
+      <div class="login-progress"><i id="loginBar"></i></div>
+      <div class="field">
+        <label>College email</label>
+        <input type="email" id="loginEmail" placeholder="e.g. aman@bmu.edu.in" autocomplete="email">
+        <div class="hint" id="emailHint" style="margin:6px 0 0;font-size:12px;">Must be your official college address, ending in <strong>@bmu.edu.in</strong></div>
+      </div>
+      <div class="field">
+        <label>Full name <span style="opacity:.6;font-weight:400">(optional)</span></label>
+        <input type="text" id="loginName" placeholder="e.g. Aman Sharma">
+      </div>
+      <div class="field">
+        <label>Phone number <span style="opacity:.6;font-weight:400">(optional)</span></label>
+        <input type="text" id="loginPhone" placeholder="e.g. 98765 43210" inputmode="tel">
+      </div>
+      <div class="field">
+        <label>Year</label>
+        <select id="loginYear">
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="loginBtn" onclick="sendVerificationCode()">Send verification code</button>
+      <p class="hint" style="margin-top:14px;margin-bottom:0;font-size:12px;">Adding a phone number lets students reach you on WhatsApp once you're connected on a book — it's never posted publicly.</p>
+    </div>
+
+    <!-- STEP 2: OTP verification -->
+    <div id="loginOtp" style="display:none;">
+      <p class="hint">We sent a 6-digit code to <strong id="otpEmailLabel">—</strong>.</p>
+      <div class="field">
+        <label>Verification code</label>
+        <input type="text" id="otpInput" placeholder="6-digit code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        <div class="mono" id="otpTimer" style="margin-top:8px;font-size:12.5px;color:var(--ink-soft);text-align:center;">Code expires in 1:30</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="verifyBtn" onclick="verifyCode()">Verify &amp; Enter</button>
+      <div style="display:flex;justify-content:space-between;margin-top:14px;">
+        <button class="btn btn-ghost btn-sm" onclick="backToDetails()">← Edit details</button>
+        <button class="btn btn-ghost btn-sm" id="resendBtn" onclick="resendCode()">Resend code</button>
+      </div>
+    </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <header class="topnav">
+    <div class="topnav-inner">
+      <div class="brand"><div class="mark">S2F</div> Senior2Fresher</div>
+      <nav class="tabs">
+        <button data-tab="home" class="active">Home</button>
+        <button data-tab="browse">Browse</button>
+        <button data-tab="dashboard">My Loans</button>
+        <button data-tab="notifications">Notifications<span class="badge" id="notifBadge" style="display:none;"></span></button>
+      </nav>
+      <div class="who" style="position:relative;">
+        <span class="trust-pill" id="trustPill">★ 100 trust</span>
+        <button id="syncPill" class="mono" style="border:none;background:none;font-size:11px;color:var(--ink-soft);cursor:pointer;padding:0;" title="Refresh now">↻ synced</button>
+        <div class="avatar" id="avatarInit" style="cursor:pointer;" onclick="toggleWhoMenu()">A</div>
+        <div id="whoMenu" class="ledger" style="display:none;position:absolute;top:44px;right:0;width:240px;padding:16px;z-index:60;">
+          <div style="font-weight:700;font-family:'Fraunces',serif;font-size:15px;" id="whoName">—</div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;" id="whoEmail">—</div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;" id="whoYear">—</div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;" id="whoPhone">—</div>
+          <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:12px;" onclick="openProfilePicModal()">Edit profile picture</button>
+          <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px;" onclick="logout()">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <div id="tab-home">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Campus-only lending network</div>
+          <h1>Don't buy a book<br><em>someone already owns.</em></h1>
+          <p class="lede">A peer-to-peer campus lending system that turns unused senior textbooks into instant academic access. 1 senior + 1 book = 1 fresher helped.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="switchTab('browse')">Find a book</button>
+            <button class="btn btn-ghost" onclick="openListModal()">List a book</button>
+          </div>
+        </div>
+        <div class="stage3d">
+          <div class="book3d" id="book3d">
+            <div class="orbit"></div>
+            <div class="face front">
+              <div>
+                <div class="b-mono">S2F • CAMPUS</div>
+                <div class="b-title" style="margin-top:10px;">Pass it<br>forward.</div>
+              </div>
+              <div class="b-mono">EST. ON CAMPUS</div>
+            </div>
+            <div class="face back"></div>
+            <div class="face spine"><span>SENIOR2FRESHER</span></div>
+            <div class="face pages"></div>
+            <div class="shadow"></div>
+          </div>
+          <div class="ledger tilt3d" id="heroLedger" style="width:100%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="stats-bar" id="statsBar"></div>
+    </section>
+
+    <section class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>The 30-second journey</h2>
+          <div class="section-sub">Search → Request → Borrow → Return</div>
+        </div>
+      </div>
+      <div class="journey">
+        <div class="journey-step"><div class="journey-num">01 — SEARCH</div><h3>Find the exact book</h3><p>By title, author, subject or semester.</p></div>
+        <div class="journey-step"><div class="journey-num">02 — REQUEST</div><h3>Ask the senior</h3><p>One tap sends a verified borrow request.</p></div>
+        <div class="journey-step"><div class="journey-num">03 — BORROW</div><h3>Pick up on campus</h3><p>Meet at a safe, agreed handover point.</p></div>
+        <div class="journey-step"><div class="journey-num">04 — RETURN</div><h3>Close the loan</h3><p>Confirm return, build your trust score.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap slides-sec">
+      <div class="section-head reveal">
+        <div>
+          <h2>Why campus lending works</h2>
+          <div class="section-sub">Swipe, drag or use ← → to move through the deck</div>
+        </div>
+      </div>
+      <div class="deck" id="deck">
+        <div class="deck-track" id="deckTrack">
+          <article class="slide">
+            <div><div class="s-num">01</div><div class="s-kicker">Zero cost</div>
+              <h3>Books already on campus</h3>
+              <p>Every semester hundreds of textbooks sit unused on senior shelves. Senior2Fresher turns that dormant library into instant, free academic access for the next batch.</p></div>
+            <div class="s-foot"><span class="stamp available">Available now</span><span class="trust-pill">★ verified students only</span></div>
+          </article>
+          <article class="slide">
+            <div><div class="s-num">02</div><div class="s-kicker">Trust engine</div>
+              <h3>Reputation you can see</h3>
+              <p>Every completed loan raises your trust score. Late returns lower it. Seniors lend confidently, freshers borrow safely — no deposits, no strangers, no middlemen.</p></div>
+            <div class="s-foot"><span class="stamp requested">Request sent</span><span class="stamp returned">Returned on time</span></div>
+          </article>
+          <article class="slide">
+            <div><div class="s-num">03</div><div class="s-kicker">Live catalog</div>
+              <h3>One shared campus shelf</h3>
+              <p>Search by title, author, subject or semester. Listings, requests and approvals sync live for everyone — what you see is exactly what's on the shelf right now.</p></div>
+            <div class="s-foot"><span class="stamp lent">Currently lent</span><span class="trust-pill">★ live sync</span></div>
+          </article>
+          <article class="slide">
+            <div><div class="s-num">04</div><div class="s-kicker">Sustainable</div>
+              <h3>One book, many minds</h3>
+              <p>A single textbook can carry four batches through the same syllabus. Less printing, less spending, less waste — and a campus that genuinely looks after its juniors.</p></div>
+            <div class="s-foot"><span class="stamp available">Pass it forward</span></div>
+          </article>
+        </div>
+      </div>
+      <div class="deck-nav">
+        <button class="deck-btn" id="deckPrev" aria-label="Previous slide">‹</button>
+        <div class="dots" id="deckDots"></div>
+        <button class="deck-btn" id="deckNext" aria-label="Next slide">›</button>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="ticker">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BROWSE -->
+  <div id="tab-browse" style="display:none;">
+    <section class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Browse available books</h2>
+          <div class="section-sub" id="browseCount"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="manualRefresh('browse')">↻ Refresh</button>
+          <button class="btn btn-brass btn-sm" onclick="openListModal()">+ List a book</button>
+        </div>
+      </div>
+      <div class="searchbar">
+        <input type="text" id="searchInput" placeholder="Search title, author or subject..." oninput="renderBrowse()">
+        <select id="filterSemester" onchange="onSemesterSelectChange()">
+          <option value="">All semesters</option>
+        </select>
+      </div>
+      <div class="chip-row" id="semChips"></div>
+      <div class="book-grid" id="bookGrid"></div>
+    </section>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" style="display:none;">
+    <section class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>My loans</h2>
+          <div class="section-sub">Everything you're borrowing, lending, or have requested.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="manualRefresh('dashboard')">↻ Refresh</button>
+      </div>
+      <div class="dash-tabs">
+        <button data-dtab="borrowing" class="active">Borrowing</button>
+        <button data-dtab="lending">My books &amp; requests</button>
+        <button data-dtab="history">History</button>
+      </div>
+      <div id="dashContent"></div>
+    </section>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div id="tab-notifications" style="display:none;">
+    <section class="wrap">
+      <div class="section-head">
+        <div><h2>Notifications</h2><div class="section-sub">Requests, reminders, and confirmations.</div></div>
+      </div>
+      <div class="notif-list" id="notifList"></div>
+    </section>
+  </div>
+
+  <footer>Senior2Fresher — one campus, one community, a smarter way to learn.</footer>
+</div>
+
+<!-- List a book modal -->
+<div class="modal-backdrop" id="listModal">
+  <div class="modal" style="position:relative;">
+    <button class="close-x" onclick="closeModal('listModal')">✕</button>
+    <h3>List a book</h3>
+    <p class="hint">Add a book from your shelf. It becomes instantly discoverable to freshers on campus.</p>
+    <div class="field"><label>Book title</label><input type="text" id="fTitle" placeholder="e.g. Data Structures in C++"></div>
+    <div class="field"><label>Author</label><input type="text" id="fAuthor" placeholder="e.g. Yashavant Kanetkar"></div>
+    <div class="field"><label>Subject</label><input type="text" id="fSubject" placeholder="e.g. Data Structures"></div>
+    <div class="field"><label>Semester</label>
+      <select id="fSemester"><option>Sem 1</option><option>Sem 2</option><option>Sem 3</option><option>Sem 4</option><option>Sem 5</option><option>Sem 6</option><option>Sem 7</option><option>Sem 8</option></select>
+    </div>
+    <div class="field">
+      <label>Condition</label>
+      <div class="star-input" id="fConditionStars"></div>
+      <div class="hint" id="fConditionLabel" style="margin:4px 0 0;">Rate the book's physical condition honestly — it builds trust.</div>
+    </div>
+    <div class="field">
+      <label>Cover photo (optional)</label>
+      <div class="cover-upload-row">
+        <div class="cover-preview" id="coverPreview">No cover</div>
+        <div style="flex:1;">
+          <label class="btn btn-ghost btn-sm" for="fCover" style="display:inline-block;">Choose photo</label>
+          <input type="file" id="fCover" accept="image/*" style="display:none;" onchange="previewCover(event)">
+          <div class="hint" style="margin:6px 0 0;">A real photo of the front cover helps freshers recognize the exact edition.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('listModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitListing()">List book</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile picture modal -->
+<div class="modal-backdrop" id="profilePicModal">
+  <div class="modal" style="position:relative;">
+    <button class="close-x" onclick="closeModal('profilePicModal')">✕</button>
+    <h3>Edit profile picture</h3>
+    <p class="hint">Choose a photo, or click the box below and paste an image (Ctrl+V / Cmd+V).</p>
+    <div class="field">
+      <div class="cover-upload-row">
+        <div class="cover-preview" id="profilePicPreview" tabindex="0" style="border-radius:50%;outline:none;" title="Click here, then paste an image">No photo</div>
+        <div style="flex:1;">
+          <label class="btn btn-ghost btn-sm" for="fProfilePic" style="display:inline-block;">Choose photo</label>
+          <input type="file" id="fProfilePic" accept="image/*" style="display:none;" onchange="previewProfilePic(event)">
+          <div class="hint" style="margin:6px 0 0;">Click the circle, then paste (Ctrl+V) a copied image — or upload a file.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="removeProfilePic()">Remove photo</button>
+      <button class="btn btn-primary" onclick="saveProfilePic()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Book detail modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal" style="position:relative;max-width:460px;">
+    <button class="close-x" onclick="closeModal('detailModal')">✕</button>
+    <h3 id="detailTitle">Book title</h3>
+    <p class="hint" id="detailSub"></p>
+    <div class="detail-grid" id="detailGrid"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('detailModal')">Close</button>
+      <button class="btn btn-brass" id="detailActionBtn" onclick="requestFromDetail()">Request to borrow</button>
+    </div>
+  </div>
+</div>
+
+<!-- Request modal -->
+<div class="modal-backdrop" id="requestModal">
+  <div class="modal" style="position:relative;">
+    <button class="close-x" onclick="closeModal('requestModal')">✕</button>
+    <h3>Request to borrow</h3>
+    <div class="hint" id="requestBookInfo"></div>
+    <div id="requestContact"></div>
+    <div class="field"><label>Pickup note (optional)</label><input type="text" id="fPickupNote" placeholder="e.g. Free after 4pm near library"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('requestModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRequest()">Send request</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Shared backend: persistent cross-user storage ----------------
+   Books / users / loans / notifications live in SHARED storage — every student
+   who opens this app reads and writes the same live campus catalog, so book
+   counts, requests and approvals stay identical no matter who's logged in or
+   which device they're on. Only "which campus-login is active on this device"
+   is personal, so each person naturally keeps their own session. */
+
+/* Fallback storage so this file works as a plain standalone HTML page
+   (uses localStorage when no hosted storage API is present). */
+if(!window.storage){
+  window.storage = {
+    async get(key, shared){ const v = localStorage.getItem((shared?'shared:':'me:')+key); return v===null?null:{value:v}; },
+    async set(key, value, shared){ localStorage.setItem((shared?'shared:':'me:')+key, value); },
+    async delete(key, shared){ localStorage.removeItem((shared?'shared:':'me:')+key); }
+  };
+}
+
+const K_USERS = 's2f-users';
+const K_BOOKS = 's2f-books';
+const K_LOANS = 's2f-loans';
+const K_NOTIFS = 's2f-notifications';
+const K_SESSION = 's2f-session';
+const K_LASTSEEN = 's2f-lastseen-notif';
+
+const ALL_SEMESTERS = ['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
+
+function seedDB(){
+  return {
+    users: {
+      'aman@college.edu':  {name:'Aman Sharma',  email:'aman@college.edu',  phone:'9810000001', year:'2nd Year', trust:96},
+      'riya@college.edu':  {name:'Riya Verma',   email:'riya@college.edu',  phone:'9810000002', year:'3rd Year', trust:100},
+      'karan@college.edu': {name:'Karan Mehta',  email:'karan@college.edu', phone:'9810000003', year:'2nd Year', trust:88},
+      'sneha@college.edu': {name:'Sneha Iyer',   email:'sneha@college.edu', phone:'9810000004', year:'4th Year', trust:94},
+      'devraj@college.edu':{name:'Devraj Singh', email:'devraj@college.edu',phone:'9810000005', year:'4th Year', trust:90},
+      'priya@college.edu': {name:'Priya Nair',   email:'priya@college.edu',phone:'9810000006', year:'3rd Year', trust:99},
+    },
+    books: [
+      {id:'b1',  title:'Engineering Maths',            author:'B.S. Grewal',           subject:'Maths',                 semester:'Sem 1', ownerEmail:'aman@college.edu',  status:'available', condition:4, coverImage:null},
+      {id:'b2',  title:'Data Structures in C++',        author:'Yashavant Kanetkar',    subject:'Data Structures',       semester:'Sem 3', ownerEmail:'riya@college.edu',  status:'available', condition:5, coverImage:null},
+      {id:'b3',  title:'Physics',                       author:'H.C. Verma',            subject:'Physics',                semester:'Sem 1', ownerEmail:'karan@college.edu', status:'available', condition:3, coverImage:null},
+      {id:'b4',  title:'Basic Electrical Engineering',  author:'V.K. Mehta',            subject:'Electrical',            semester:'Sem 2', ownerEmail:'karan@college.edu', status:'available', condition:4, coverImage:null},
+      {id:'b5',  title:'Discrete Mathematics',          author:'Kenneth Rosen',         subject:'Maths',                 semester:'Sem 2', ownerEmail:'riya@college.edu',  status:'available', condition:5, coverImage:null},
+      {id:'b6',  title:'Digital Logic Design',          author:'Morris Mano',           subject:'Electronics',           semester:'Sem 3', ownerEmail:'sneha@college.edu', status:'available', condition:4, coverImage:null},
+      {id:'b7',  title:'Operating Systems Concepts',    author:'Silberschatz',          subject:'Operating Systems',     semester:'Sem 4', ownerEmail:'devraj@college.edu',status:'available', condition:3, coverImage:null},
+      {id:'b8',  title:'Database Management Systems',   author:'Korth',                 subject:'DBMS',                   semester:'Sem 4', ownerEmail:'sneha@college.edu', status:'available', condition:5, coverImage:null},
+      {id:'b9',  title:'Computer Networks',             author:'Tanenbaum',             subject:'Networks',              semester:'Sem 5', ownerEmail:'priya@college.edu', status:'available', condition:4, coverImage:null},
+      {id:'b10', title:'Design & Analysis of Algorithms',author:'Cormen (CLRS)',        subject:'Algorithms',            semester:'Sem 5', ownerEmail:'devraj@college.edu',status:'available', condition:4, coverImage:null},
+      {id:'b11', title:'Software Engineering',          author:'Pressman',              subject:'Software Engineering',  semester:'Sem 6', ownerEmail:'priya@college.edu', status:'available', condition:3, coverImage:null},
+      {id:'b12', title:'Machine Learning',               author:'Tom Mitchell',          subject:'Machine Learning',      semester:'Sem 6', ownerEmail:'sneha@college.edu', status:'available', condition:5, coverImage:null},
+      {id:'b13', title:'Compiler Design',                author:'Aho, Ullman',           subject:'Compilers',             semester:'Sem 7', ownerEmail:'devraj@college.edu',status:'available', condition:4, coverImage:null},
+      {id:'b14', title:'Cloud Computing',                 author:'Rajkumar Buyya',        subject:'Cloud Computing',       semester:'Sem 7', ownerEmail:'priya@college.edu', status:'available', condition:4, coverImage:null},
+      {id:'b15', title:'Cryptography & Network Security', author:'William Stallings',    subject:'Security',              semester:'Sem 8', ownerEmail:'sneha@college.edu', status:'available', condition:3, coverImage:null},
+      {id:'b16', title:'Project Management for IT',       author:'Kathy Schwalbe',        subject:'Management',            semester:'Sem 8', ownerEmail:'devraj@college.edu',status:'available', condition:5, coverImage:null},
+    ],
+    loans: [],
+    notifications: []
+  };
+}
+
+async function getShared(key, fallback){
+  try{
+    const r = await window.storage.get(key, true);
+    return r ? JSON.parse(r.value) : fallback;
+  }catch(e){ return fallback; }
+}
+async function setShared(key, value){
+  try{ await window.storage.set(key, JSON.stringify(value), true); }catch(e){ console.error('storage set failed', key, e); }
+}
+async function getPersonal(key, fallback){
+  try{
+    const r = await window.storage.get(key, false);
+    return r ? JSON.parse(r.value) : fallback;
+  }catch(e){ return fallback; }
+}
+async function setPersonal(key, value){
+  try{ await window.storage.set(key, JSON.stringify(value), false); }catch(e){ console.error('storage set failed', key, e); }
+}
+
+let db = { users:{}, books:[], loans:[], notifications:[] };
+let currentUser = null;
+
+async function loadDB(){
+  const [users, books, loans, notifications] = await Promise.all([
+    getShared(K_USERS, null),
+    getShared(K_BOOKS, null),
+    getShared(K_LOANS, null),
+    getShared(K_NOTIFS, null),
+  ]);
+  if(!users || !books){
+    const seed = seedDB();
+    await Promise.all([
+      setShared(K_USERS, seed.users),
+      setShared(K_BOOKS, seed.books),
+      setShared(K_LOANS, seed.loans),
+      setShared(K_NOTIFS, seed.notifications),
+    ]);
+    return seed;
+  }
+  return { users, books, loans: loans||[], notifications: notifications||[] };
+}
+
+async function saveBooks(){ await setShared(K_BOOKS, db.books); }
+async function saveUsers(){ await setShared(K_USERS, db.users); }
+async function saveLoans(){ await setShared(K_LOANS, db.loans); }
+async function saveNotifs(){ await setShared(K_NOTIFS, db.notifications); }
+
+/* Re-pull shared data from storage without losing UI state, then re-render
+   whatever's on screen — this is how one user sees another user's new
+   listing, request, approval, or return without reloading the page. */
+async function refreshShared(silent){
+  const pill = document.getElementById('syncPill');
+  if(pill && !silent) pill.classList.add('spin');
+  const [users, books, loans, notifications] = await Promise.all([
+    getShared(K_USERS, db.users),
+    getShared(K_BOOKS, db.books),
+    getShared(K_LOANS, db.loans),
+    getShared(K_NOTIFS, db.notifications),
+  ]);
+  db = { users, books, loans, notifications };
+  if(currentUser && db.users[currentUser.email]) currentUser = db.users[currentUser.email];
+  if(pill){ pill.classList.remove('spin'); pill.textContent = '↻ synced ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+  if(!currentUser) return;
+  renderHeroLedger();
+  renderStats();
+  populateSemesterFilter();
+  if(document.getElementById('tab-browse').style.display !== 'none') renderBrowse();
+  if(document.getElementById('tab-dashboard').style.display !== 'none') renderDashboard(currentDashTab);
+  renderNotifications();
+  updateNotifBadge();
+  const tp = document.getElementById('trustPill');
+  if(tp) tp.textContent = '★ ' + currentUser.trust + ' trust';
+}
+
+function manualRefresh(tab){
+  refreshShared(false);
+  showToast('Refreshed — showing the latest campus data');
+}
+
+/* ---------------- Phone helpers ---------------- */
+function normalizePhone(p){
+  let d = String(p||'').replace(/[^\d]/g,'');
+  if(d.length===10) d = '91'+d;
+  return d;
+}
+function contactBlock(user, label){
+  if(!user || !user.phone) return '';
+  const digits = normalizePhone(user.phone);
+  const firstName = escapeHtml((user.name||'').split(' ')[0] || 'them');
+  return `<div class="contact-row">
+    <a class="btn btn-ghost btn-sm" href="tel:${escapeHtml(user.phone)}">📞 Call ${firstName}</a>
+    <a class="btn btn-brass btn-sm" href="https://wa.me/${digits}" target="_blank" rel="noopener">💬 WhatsApp ${label||''}</a>
+  </div>`;
+}
+
+/* ---------------- Auth: email + one-time-code verification ---------------- */
+/* Talks to a real backend which generates the code, emails it, and checks
+   it server-side — the code never exists in this browser tab. Only
+   @bmu.edu.in addresses are accepted, and each code is valid for 90 seconds
+   (enforced by the backend; the on-screen timer mirrors that for the user). */
+
+// TODO: set this to your deployed backend URL, e.g.
+// const API_BASE = 'https://s2f-otp-backend.up.railway.app';
+const API_BASE = 'https://your-deployed-backend-url.example.com';
+
+const COLLEGE_DOMAIN = '@bmu.edu.in';
+const OTP_SECONDS = 90;
+
+let pendingLogin = null; // {name, email, phone, year} — only while waiting for verification
+let resendTimer = null;
+let otpTimerInterval = null;
+let otpSecondsLeft = OTP_SECONDS;
+
+function isCollegeEmail(email){
+  return email.toLowerCase().endsWith(COLLEGE_DOMAIN);
+}
+
+async function apiPost(path, body){
+  const res = await fetch(API_BASE + path, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(body),
+  });
+  let data;
+  try{ data = await res.json(); }catch(e){ data = {}; }
+  if(!res.ok || data.ok === false){
+    throw new Error(data.error || 'Something went wrong. Try again.');
+  }
+  return data;
+}
+
+async function sendVerificationCode(){
+  const btn = document.getElementById('loginBtn');
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const phone = document.getElementById('loginPhone').value.trim();
+  const year = document.getElementById('loginYear').value;
+
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showToast('Enter a valid email to continue'); return; }
+  if(!isCollegeEmail(email)){ showToast(`Use your official college email — it must end with ${COLLEGE_DOMAIN}`); return; }
+
+  let name = document.getElementById('loginName').value.trim();
+  if(!name){
+    const handle = email.split('@')[0].replace(/[._-]+/g,' ').trim();
+    name = handle.replace(/\b\w/g, c=>c.toUpperCase()) || 'Student';
+  }
+
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try{
+    await apiPost('/api/send-code', {name, email, phone, year});
+    pendingLogin = {name, email, phone, year};
+    document.getElementById('otpEmailLabel').textContent = email;
+    document.getElementById('otpInput').value = '';
+    document.getElementById('loginDetails').style.display = 'none';
+    document.getElementById('loginOtp').style.display = 'block';
+    document.getElementById('otpInput').focus();
+    document.getElementById('verifyBtn').disabled = false;
+    startResendCooldown();
+    startOtpTimer();
+    showToast('Verification code sent to ' + email);
+  }catch(err){
+    showToast(err.message);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Send verification code';
+  }
+}
+
+/* --- 90-second on-screen countdown (mirrors the backend's real expiry) --- */
+function startOtpTimer(){
+  clearInterval(otpTimerInterval);
+  otpSecondsLeft = OTP_SECONDS;
+  renderOtpTimer();
+  otpTimerInterval = setInterval(()=>{
+    otpSecondsLeft--;
+    renderOtpTimer();
+    if(otpSecondsLeft <= 0){
+      clearInterval(otpTimerInterval);
+      onOtpExpired();
+    }
+  }, 1000);
+}
+function renderOtpTimer(){
+  const el = document.getElementById('otpTimer');
+  if(!el) return;
+  const m = Math.floor(otpSecondsLeft/60), s = otpSecondsLeft%60;
+  el.textContent = `Code expires in ${m}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('otp-timer-warn', otpSecondsLeft<=15);
+}
+function onOtpExpired(){
+  const el = document.getElementById('otpTimer');
+  if(el){ el.textContent = 'Code expired — request a new one'; el.classList.add('otp-timer-warn'); }
+  const verifyBtn = document.getElementById('verifyBtn');
+  if(verifyBtn) verifyBtn.disabled = true;
+}
+
+function startResendCooldown(){
+  const resendBtn = document.getElementById('resendBtn');
+  let secondsLeft = 30;
+  resendBtn.disabled = true;
+  resendBtn.textContent = `Resend code (${secondsLeft}s)`;
+  clearInterval(resendTimer);
+  resendTimer = setInterval(()=>{
+    secondsLeft--;
+    if(secondsLeft <= 0){
+      clearInterval(resendTimer);
+      resendBtn.disabled = false;
+      resendBtn.textContent = 'Resend code';
+    } else {
+      resendBtn.textContent = `Resend code (${secondsLeft}s)`;
+    }
+  }, 1000);
+}
+
+async function resendCode(){
+  if(!pendingLogin) return;
+  const resendBtn = document.getElementById('resendBtn');
+  resendBtn.disabled = true;
+  try{
+    await apiPost('/api/send-code', pendingLogin);
+    document.getElementById('otpInput').value = '';
+    document.getElementById('verifyBtn').disabled = false;
+    startResendCooldown();
+    startOtpTimer();
+    showToast('New code sent to ' + pendingLogin.email);
+  }catch(err){
+    showToast(err.message);
+    resendBtn.disabled = false;
+  }
+}
+
+function backToDetails(){
+  clearInterval(resendTimer);
+  clearInterval(otpTimerInterval);
+  pendingLogin = null;
+  document.getElementById('loginOtp').style.display = 'none';
+  document.getElementById('loginDetails').style.display = 'block';
+}
+
+async function verifyCode(){
+  if(!pendingLogin){ showToast('Start again — request a new code'); backToDetails(); return; }
+  if(otpSecondsLeft <= 0){ showToast('That code expired — request a new one'); return; }
+
+  const btn = document.getElementById('verifyBtn');
+  const entered = document.getElementById('otpInput').value.trim();
+  if(!entered){ showToast('Enter the 6-digit code'); return; }
+
+  btn.disabled = true; btn.textContent = 'Verifying…';
+  try{
+    const result = await apiPost('/api/verify-code', {email: pendingLogin.email, code: entered});
+    const { name, email, phone, year } = result;
+    db = await loadDB();
+    if(!db.users[email]){
+      db.users[email] = {name, email, phone, year, trust:100, emailVerified:true};
+    } else {
+      db.users[email] = {...db.users[email], name, phone: phone || db.users[email].phone, year, emailVerified:true};
+    }
+    await saveUsers();
+    currentUser = db.users[email];
+    await setPersonal(K_SESSION, {email});
+    clearInterval(resendTimer);
+    clearInterval(otpTimerInterval);
+    pendingLogin = null;
+    await boot();
+  }catch(err){
+    showToast(err.message);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Verify & Enter';
+  }
+}
+
+function logout(){
+  window.storage.delete(K_SESSION, false).catch(()=>{});
+  location.reload();
+}
+
+function toggleWhoMenu(){
+  const menu = document.getElementById('whoMenu');
+  const opening = menu.style.display === 'none';
+  menu.style.display = opening ? 'block' : 'none';
+  if(opening){
+    document.getElementById('whoName').textContent = currentUser.name;
+    document.getElementById('whoEmail').textContent = currentUser.email;
+    document.getElementById('whoYear').textContent = currentUser.year;
+    document.getElementById('whoPhone').textContent = '📞 ' + (currentUser.phone || 'no phone on file');
+    setTimeout(()=>{
+      document.addEventListener('click', closeWhoMenuOnce);
+    },0);
+  }
+}
+function closeWhoMenuOnce(e){
+  const menu = document.getElementById('whoMenu');
+  const avatar = document.getElementById('avatarInit');
+  if(menu && !menu.contains(e.target) && e.target!==avatar){
+    menu.style.display='none';
+    document.removeEventListener('click', closeWhoMenuOnce);
+  }
+}
+
+/* ---------------- Notifications ---------------- */
+async function notify(email, text){
+  db.notifications.unshift({id:'n'+Date.now()+Math.random(), email, text, time:new Date().toLocaleString(), ts:Date.now()});
+  await saveNotifs();
+}
+
+async function updateNotifBadge(){
+  if(!currentUser) return;
+  const lastSeen = await getPersonal(K_LASTSEEN, 0);
+  const mine = db.notifications.filter(n=>n.email===currentUser.email);
+  const unread = mine.filter(n=> (n.ts||0) > lastSeen).length;
+  const badge = document.getElementById('notifBadge');
+  if(!badge) return;
+  if(unread>0){ badge.style.display='inline-flex'; badge.textContent = unread>9 ? '9+' : String(unread); }
+  else{ badge.style.display='none'; }
+}
+
+/* ---------------- UI: boot ---------------- */
+let pollTimer = null;
+async function boot(){
+  if(!currentUser){
+    const savedSession = await getPersonal(K_SESSION, null);
+    db = await loadDB();
+    if(savedSession && db.users[savedSession.email]){
+      currentUser = db.users[savedSession.email];
+    }
+  }
+  if(!currentUser){
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('app').classList.remove('active');
+    return;
+  }
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').classList.add('active');
+  setAvatarEl(document.getElementById('avatarInit'), currentUser);
+  document.getElementById('trustPill').textContent = '★ ' + currentUser.trust + ' trust';
+  populateSemesterFilter();
+  renderHeroLedger();
+  renderBrowse();
+  renderDashboard('borrowing');
+  renderNotifications();
+  renderStats();
+  updateNotifBadge();
+  if(!pollTimer){
+    pollTimer = setInterval(()=>refreshShared(true), 6000);
+  }
+}
+
+function switchTab(tab){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  ['home','browse','dashboard','notifications'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display = (t===tab)?'block':'none';
+  });
+  refreshShared(true).then(()=>{
+    if(tab==='browse') renderBrowse();
+    if(tab==='dashboard') renderDashboard(currentDashTab);
+    if(tab==='notifications'){
+      renderNotifications();
+      setPersonal(K_LASTSEEN, Date.now()).then(updateNotifBadge);
+    }
+  });
+}
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>switchTab(btn.dataset.tab));
+});
+
+/* ---------------- Hero ledger (signature element) ---------------- */
+function renderHeroLedger(){
+  const el = document.getElementById('heroLedger');
+  const sample = db.books.slice(0,3);
+  el.innerHTML = sample.map(b=>{
+    const owner = db.users[b.ownerEmail];
+    return `<div class="ledger-row">
+      <div>
+        <div class="ledger-book">${escapeHtml(b.title)}</div>
+        <div class="ledger-meta">${escapeHtml(owner.name)} • ${escapeHtml(owner.year)}</div>
+      </div>
+      <span class="stamp ${b.status}">${b.status}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- Browse / Search ---------------- */
+let activeSemester = '';
+
+function populateSemesterFilter(){
+  const sel = document.getElementById('filterSemester');
+  sel.innerHTML = '<option value="">All semesters</option>' + ALL_SEMESTERS.map(s=>`<option value="${s}">${s}</option>`).join('');
+  renderSemChips();
+}
+
+function renderSemChips(){
+  const wrap = document.getElementById('semChips');
+  const chips = ['', ...ALL_SEMESTERS];
+  wrap.innerHTML = chips.map(s=>{
+    const label = s === '' ? 'All 8 semesters' : s;
+    const count = s === '' ? db.books.length : db.books.filter(b=>b.semester===s).length;
+    return `<button type="button" class="chip ${activeSemester===s?'active':''}" onclick="selectSemester('${s}')">${label} <span style="opacity:.6">(${count})</span></button>`;
+  }).join('');
+}
+
+function selectSemester(s){
+  activeSemester = s;
+  document.getElementById('filterSemester').value = s;
+  renderSemChips();
+  renderBrowse();
+}
+
+function onSemesterSelectChange(){
+  activeSemester = document.getElementById('filterSemester').value;
+  renderSemChips();
+  renderBrowse();
+}
+
+function highlight(text, q){
+  if(!q) return escapeHtml(text);
+  const safe = escapeHtml(text);
+  const idx = safe.toLowerCase().indexOf(q.toLowerCase());
+  if(idx===-1) return safe;
+  return safe.slice(0,idx) + '<mark>' + safe.slice(idx, idx+q.length) + '</mark>' + safe.slice(idx+q.length);
+}
+
+function renderBrowse(){
+  const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+  const sem = activeSemester;
+  let results = db.books.filter(b=>{
+    const matchesQ = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.subject.toLowerCase().includes(q);
+    const matchesSem = !sem || b.semester===sem;
+    return matchesQ && matchesSem;
+  });
+  document.getElementById('browseCount').textContent = results.length + ' book' + (results.length!==1?'s':'') + ' found' + (sem ? ' in ' + sem : ' across 8 semesters');
+  const grid = document.getElementById('bookGrid');
+  if(results.length===0){
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No books match yet. Be the first to list one for this search.</div>`;
+    renderStats();
+    return;
+  }
+  grid.innerHTML = results.map((b,i)=>{
+    const owner = db.users[b.ownerEmail];
+    const isMine = b.ownerEmail === currentUser.email;
+    let actionHtml;
+    if(isMine){
+      actionHtml = `<span class="stamp ${b.status}">${b.status}</span>`;
+    } else if(b.status==='available'){
+      actionHtml = `<button class="btn btn-brass btn-sm" style="width:100%" onclick="event.stopPropagation(); openRequestModal('${b.id}')">Request to borrow</button>`;
+    } else {
+      actionHtml = `<span class="stamp ${b.status}">${b.status}</span>`;
+    }
+    return `<div class="book-card" style="animation-delay:${Math.min(i*0.04,0.4)}s" onclick="openDetailModal('${b.id}')">
+      <div class="book-top-with-cover">
+        ${coverFallbackHtml(b)}
+        <div style="flex:1;min-width:0;">
+          <div class="book-top" style="margin-bottom:2px;">
+            <div class="book-title">${highlight(b.title,q)}</div>
+          </div>
+          <div class="book-sub">${highlight(b.author,q)} • ${highlight(b.subject,q)} • ${escapeHtml(b.semester)}</div>
+          <div style="margin-top:6px;display:flex;align-items:center;gap:8px;">
+            ${starsHtml(b.condition||5)}
+            <span class="stamp ${b.status}">${b.status}</span>
+          </div>
+        </div>
+      </div>
+      <div class="book-owner">
+        ${avatarChip(owner,22,10)}
+        ${escapeHtml(owner.name)} • ${escapeHtml(owner.year)}
+      </div>
+      <div class="book-actions">${actionHtml}</div>
+    </div>`;
+  }).join('');
+  renderStats();
+}
+
+/* ---------------- Stats bar (animated counters) ---------------- */
+function animateCount(el, to){
+  const from = 0;
+  const dur = 600;
+  const start = performance.now();
+  function tick(now){
+    const p = Math.min(1, (now-start)/dur);
+    const eased = 1 - Math.pow(1-p, 3);
+    el.textContent = Math.round(from + (to-from)*eased);
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function renderStats(){
+  const bar = document.getElementById('statsBar');
+  if(!bar) return;
+  const totalBooks = db.books.length;
+  const available = db.books.filter(b=>b.status==='available').length;
+  const activeLoans = db.loans.filter(l=>l.status==='lent').length;
+  const studentsHelped = db.loans.filter(l=>l.status==='returned' || l.status==='lent').length;
+  const stats = [
+    {label:'Books on the shelf', value: totalBooks},
+    {label:'Available right now', value: available},
+    {label:'Active loans', value: activeLoans},
+    {label:'Students helped', value: studentsHelped},
+  ];
+  bar.innerHTML = stats.map(s=>`<div class="stat-card"><div class="stat-num" data-target="${s.value}">0</div><div class="stat-label">${s.label}</div></div>`).join('');
+  bar.querySelectorAll('.stat-num').forEach(el=>animateCount(el, parseInt(el.dataset.target,10)));
+}
+
+/* ---------------- Book detail quick-view ---------------- */
+let detailBookId = null;
+async function openDetailModal(bookId){
+  await refreshShared(true);
+  const b = db.books.find(x=>x.id===bookId);
+  if(!b){ showToast('This book is no longer listed'); return; }
+  const owner = db.users[b.ownerEmail];
+  detailBookId = bookId;
+  document.getElementById('detailTitle').textContent = b.title;
+  document.getElementById('detailSub').textContent = `${b.author} — listed by ${owner.name}, ${owner.year}`;
+  const coverHtml = b.coverImage
+    ? `<img class="cover-large" style="grid-column:1/-1;" src="${b.coverImage}" alt="${escapeHtml(b.title)} cover">`
+    : `<div class="cover-large book-cover" style="grid-column:1/-1;height:160px;width:100%;max-width:100%;font-size:32px;">${escapeHtml(b.title.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</div>`;
+  const isMine = b.ownerEmail === currentUser.email;
+  document.getElementById('detailGrid').innerHTML = `
+    ${coverHtml}
+    <div class="detail-field"><div class="k">Subject</div><div class="v">${escapeHtml(b.subject)}</div></div>
+    <div class="detail-field"><div class="k">Semester</div><div class="v">${escapeHtml(b.semester)}</div></div>
+    <div class="detail-field"><div class="k">Condition</div><div class="v">${starsHtml(b.condition||5)}</div></div>
+    <div class="detail-field"><div class="k">Status</div><div class="v"><span class="stamp ${b.status}">${b.status}</span></div></div>
+    <div class="detail-field" style="grid-column:1/-1;"><div class="k">Owner trust</div><div class="v">★ ${owner.trust}</div></div>
+    ${!isMine ? `<div class="detail-field" style="grid-column:1/-1;"><div class="k">Reach ${escapeHtml(owner.name.split(' ')[0])} directly</div>${contactBlock(owner,'about this book')}</div>` : ''}
+  `;
+  const btn = document.getElementById('detailActionBtn');
+  if(isMine){
+    btn.style.display = 'none';
+  } else if(b.status==='available'){
+    btn.style.display = 'inline-block';
+    btn.textContent = 'Request to borrow';
+    btn.disabled = false;
+  } else {
+    btn.style.display = 'inline-block';
+    btn.textContent = b.status === 'requested' ? 'Already requested' : 'Currently unavailable';
+    btn.disabled = true;
+  }
+  document.getElementById('detailModal').classList.add('active');
+}
+
+function requestFromDetail(){
+  closeModal('detailModal');
+  openRequestModal(detailBookId);
+}
+
+/* ---------------- Star ratings ---------------- */
+function starsHtml(n){
+  let out = '<span class="stars-display">';
+  for(let i=1;i<=5;i++){ out += i<=n ? '★' : '<span class="empty">★</span>'; }
+  return out + '</span>';
+}
+
+let fConditionValue = 5;
+function renderConditionStars(){
+  const wrap = document.getElementById('fConditionStars');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '★';
+    btn.className = i<=fConditionValue ? 'filled' : '';
+    btn.onclick = ()=>{ fConditionValue = i; renderConditionStars(); };
+    wrap.appendChild(btn);
+  }
+  const labels = {1:'Poor — heavily worn or damaged',2:'Fair — visible wear, fully usable',3:'Good — some wear, no major issues',4:'Very good — light wear only',5:'Like new — barely used'};
+  const labelEl = document.getElementById('fConditionLabel');
+  if(labelEl) labelEl.textContent = labels[fConditionValue];
+}
+
+/* ---------------- Cover photo upload ---------------- */
+let fCoverDataUrl = null;
+function previewCover(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  if(file.size > 2*1024*1024){ showToast('Photo too large — please use one under 2MB'); evt.target.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    fCoverDataUrl = reader.result;
+    document.getElementById('coverPreview').innerHTML = `<img src="${fCoverDataUrl}" alt="Cover preview">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function coverFallbackHtml(book){
+  if(book.coverImage){
+    return `<div class="book-cover"><img src="${book.coverImage}" alt="${escapeHtml(book.title)} cover"></div>`;
+  }
+  const initials = book.title.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  return `<div class="book-cover">${escapeHtml(initials)}</div>`;
+}
+
+/* ---------------- List a book ---------------- */
+function openListModal(){
+  fConditionValue = 5;
+  fCoverDataUrl = null;
+  document.getElementById('coverPreview').innerHTML = 'No cover';
+  document.getElementById('fCover').value = '';
+  renderConditionStars();
+  document.getElementById('listModal').classList.add('active');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+
+/* ---------------- Profile picture (upload or paste) ---------------- */
+let pProfileDataUrl = null;
+
+function renderProfilePicPreview(){
+  const box = document.getElementById('profilePicPreview');
+  if(!box) return;
+  box.innerHTML = pProfileDataUrl ? `<img src="${pProfileDataUrl}" alt="Profile preview">` : 'No photo';
+}
+
+function openProfilePicModal(){
+  pProfileDataUrl = currentUser.avatarUrl || null;
+  renderProfilePicPreview();
+  document.getElementById('profilePicModal').classList.add('active');
+  setTimeout(()=>document.getElementById('profilePicPreview').focus(), 50);
+}
+
+function readImageFile(file){
+  if(!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pProfileDataUrl = reader.result;
+    renderProfilePicPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewProfilePic(event){
+  const file = event.target.files[0];
+  readImageFile(file);
+}
+
+// Paste an image directly (Ctrl+V / Cmd+V) while the preview circle is focused
+document.addEventListener('paste', (e)=>{
+  const modal = document.getElementById('profilePicModal');
+  if(!modal || !modal.classList.contains('active')) return;
+  const items = (e.clipboardData || window.clipboardData)?.items;
+  if(!items) return;
+  for(const item of items){
+    if(item.type.startsWith('image/')){
+      readImageFile(item.getAsFile());
+      e.preventDefault();
+      break;
+    }
+  }
+});
+
+function removeProfilePic(){
+  pProfileDataUrl = null;
+  renderProfilePicPreview();
+}
+
+async function saveProfilePic(){
+  currentUser.avatarUrl = pProfileDataUrl || null;
+  await refreshShared(true);
+  if(db.users[currentUser.email]){
+    db.users[currentUser.email].avatarUrl = pProfileDataUrl || null;
+  }
+  await saveUsers();
+  closeModal('profilePicModal');
+  setAvatarEl(document.getElementById('avatarInit'), currentUser);
+  renderBrowse();
+  showToast(pProfileDataUrl ? 'Profile picture updated' : 'Profile picture removed');
+}
+
+/* Render an avatar into a live element (keeps its id/onclick, just swaps content) */
+function setAvatarEl(el, user){
+  if(!el) return;
+  if(user && user.avatarUrl){
+    el.classList.add('has-img');
+    el.innerHTML = `<img src="${user.avatarUrl}" alt="">`;
+  } else {
+    el.classList.remove('has-img');
+    el.textContent = user && user.name ? user.name.charAt(0).toUpperCase() : '?';
+  }
+}
+
+/* Build an avatar chip as an HTML string, e.g. for book-card owner avatars */
+function avatarChip(user, size, font){
+  size = size || 30; font = font || 12;
+  if(user && user.avatarUrl){
+    return `<div class="avatar has-img" style="width:${size}px;height:${size}px;"><img src="${user.avatarUrl}" alt=""></div>`;
+  }
+  const initial = user && user.name ? escapeHtml(user.name.charAt(0).toUpperCase()) : '?';
+  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${font}px;">${initial}</div>`;
+}
+
+async function submitListing(){
+  const title = document.getElementById('fTitle').value.trim();
+  const author = document.getElementById('fAuthor').value.trim();
+  const subject = document.getElementById('fSubject').value.trim();
+  const semester = document.getElementById('fSemester').value;
+  if(!title || !author || !subject){ showToast('Fill in all fields'); return; }
+  await refreshShared(true);
+  db.books.push({
+    id:'b'+Date.now()+Math.random().toString(36).slice(2,6), title, author, subject, semester, ownerEmail: currentUser.email, status:'available',
+    condition: fConditionValue, coverImage: fCoverDataUrl
+  });
+  await saveBooks();
+  const listedTitle = title;
+  const lister = currentUser;
+  Object.keys(db.users)
+    .filter(email => email !== lister.email)
+    .forEach(email => {
+      db.notifications.unshift({id:'n'+Date.now()+Math.random(), email, text: `📚 ${lister.name} listed "${listedTitle}" — check it out!`, time:new Date().toLocaleString(), ts:Date.now()});
+    });
+  await saveNotifs();
+  closeModal('listModal');
+  ['fTitle','fAuthor','fSubject'].forEach(id=>document.getElementById(id).value='');
+  showToast("Book listed — it's now discoverable to every fresher on campus");
+  populateSemesterFilter();
+  renderBrowse();
+  renderHeroLedger();
+  renderStats();
+}
+
+/* ---------------- Request / Borrow / Return flow ---------------- */
+let pendingRequestBookId = null;
+async function openRequestModal(bookId){
+  await refreshShared(true);
+  pendingRequestBookId = bookId;
+  const b = db.books.find(x=>x.id===bookId);
+  if(!b || b.status!=='available'){ showToast('That book was just taken — refreshing'); renderBrowse(); return; }
+  const owner = db.users[b.ownerEmail];
+  document.getElementById('requestBookInfo').innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">
+      ${coverFallbackHtml(b)}
+      <span>${escapeHtml(b.title)} — currently with ${escapeHtml(owner.name)}, ${escapeHtml(owner.year)}. Condition: ${starsHtml(b.condition||5)}</span>
+    </div>`;
+  document.getElementById('requestContact').innerHTML = contactBlock(owner, 'to coordinate pickup');
+  document.getElementById('requestModal').classList.add('active');
+}
+
+async function submitRequest(){
+  await refreshShared(true);
+  const b = db.books.find(x=>x.id===pendingRequestBookId);
+  if(!b || b.status!=='available'){ showToast('That book is no longer available'); closeModal('requestModal'); renderBrowse(); return; }
+  b.status = 'requested';
+  const note = document.getElementById('fPickupNote').value.trim();
+  const dueDate = new Date(Date.now() + 14*24*60*60*1000).toLocaleDateString();
+  db.loans.push({
+    id:'l'+Date.now()+Math.random().toString(36).slice(2,6), bookId:b.id, borrowerEmail: currentUser.email, ownerEmail: b.ownerEmail,
+    status:'requested', note, dueDate, requestedAt: new Date().toLocaleString()
+  });
+  await saveBooks();
+  await saveLoans();
+  await notify(b.ownerEmail, `${currentUser.name} (${currentUser.phone}) requested to borrow "${b.title}"`);
+  await notify(currentUser.email, `Request sent for "${b.title}" — waiting on ${db.users[b.ownerEmail].name}`);
+  closeModal('requestModal');
+  document.getElementById('fPickupNote').value='';
+  showToast('Request sent to owner');
+  renderBrowse();
+  renderHeroLedger();
+  renderStats();
+}
+
+async function approveLoan(loanId){
+  await refreshShared(true);
+  const loan = db.loans.find(l=>l.id===loanId);
+  const b = db.books.find(x=>x.id===loan.bookId);
+  loan.status = 'lent';
+  b.status = 'lent';
+  await saveLoans();
+  await saveBooks();
+  await notify(loan.borrowerEmail, `${currentUser.name} approved your request for "${b.title}". Return by ${loan.dueDate}. Owner's phone: ${currentUser.phone}`);
+  showToast('Handover confirmed — loan is active');
+  renderDashboard(currentDashTab);
+  renderBrowse();
+  renderStats();
+}
+
+async function declineLoan(loanId){
+  await refreshShared(true);
+  const loan = db.loans.find(l=>l.id===loanId);
+  const b = db.books.find(x=>x.id===loan.bookId);
+  loan.status = 'declined';
+  b.status = 'available';
+  await saveLoans();
+  await saveBooks();
+  await notify(loan.borrowerEmail, `Your request for "${b.title}" was declined.`);
+  showToast('Request declined');
+  renderDashboard(currentDashTab);
+  renderBrowse();
+}
+
+async function confirmReturn(loanId){
+  await refreshShared(true);
+  const loan = db.loans.find(l=>l.id===loanId);
+  const b = db.books.find(x=>x.id===loan.bookId);
+  loan.status = 'returned';
+  b.status = 'available';
+  const borrower = db.users[loan.borrowerEmail];
+  borrower.trust = Math.min(100, borrower.trust + 2);
+  await saveLoans();
+  await saveBooks();
+  await saveUsers();
+  await notify(loan.borrowerEmail, `Return of "${b.title}" confirmed. Trust score +2.`);
+  await notify(loan.ownerEmail, `You confirmed the return of "${b.title}". Thanks for keeping it circulating.`);
+  showToast('Loan closed — trust score updated');
+  if(currentUser.email===loan.borrowerEmail){ currentUser.trust = borrower.trust; }
+  const pill = document.getElementById('trustPill');
+  pill.textContent = '★ ' + currentUser.trust + ' trust';
+  pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
+  renderDashboard(currentDashTab);
+  renderBrowse();
+  renderStats();
+}
+
+/* ---------------- Dashboard ---------------- */
+let currentDashTab = 'borrowing';
+document.querySelectorAll('[data-dtab]').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    document.querySelectorAll('[data-dtab]').forEach(b=>b.classList.toggle('active', b===btn));
+    currentDashTab = btn.dataset.dtab;
+    await refreshShared(true);
+    renderDashboard(currentDashTab);
+  });
+});
+
+function loanCardHtml(loan, mode){
+  const b = db.books.find(x=>x.id===loan.bookId);
+  if(!b) return '';
+  const borrower = db.users[loan.borrowerEmail];
+  const owner = db.users[loan.ownerEmail];
+  let right = `<span class="stamp ${loan.status==='declined' ? 'overdue' : loan.status}">${loan.status}</span>`;
+  if(mode==='lending' && loan.status==='requested'){
+    right = `<button class="btn btn-primary btn-sm" onclick="approveLoan('${loan.id}')">Approve</button>
+             <button class="btn btn-ghost btn-sm" onclick="declineLoan('${loan.id}')">Decline</button>`;
+  } else if(mode==='lending' && loan.status==='lent'){
+    right = `<button class="btn btn-brass btn-sm" onclick="confirmReturn('${loan.id}')">Confirm return</button>`;
+  } else if(mode==='borrowing' && loan.status==='lent'){
+    right = `<span class="stamp lent">Due ${loan.dueDate}</span>`;
+  }
+  const counterpart = mode==='lending' ? borrower : owner;
+  const showContact = loan.status==='requested' || loan.status==='lent';
+  const noteHtml = loan.note ? `<div class="loan-sub">Note: ${escapeHtml(loan.note)}</div>` : '';
+  return `<div class="loan-item" style="flex-direction:column;align-items:stretch;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div class="loan-left">
+        <div class="loan-title">${escapeHtml(b.title)}</div>
+        <div class="loan-sub">${mode==='lending' ? 'Borrower: '+escapeHtml(borrower.name) : 'Owner: '+escapeHtml(owner.name)} · Requested ${loan.requestedAt}</div>
+        ${noteHtml}
+      </div>
+      <div class="loan-right">${right}</div>
+    </div>
+    ${showContact ? contactBlock(counterpart, mode==='lending' ? 'the borrower' : 'the owner') : ''}
+  </div>`;
+}
+
+function renderDashboard(mode){
+  currentDashTab = mode;
+  const content = document.getElementById('dashContent');
+  let loans;
+  if(mode==='borrowing'){
+    loans = db.loans.filter(l=>l.borrowerEmail===currentUser.email && (l.status==='requested'||l.status==='lent'));
+  } else if(mode==='lending'){
+    loans = db.loans.filter(l=>l.ownerEmail===currentUser.email && (l.status==='requested'||l.status==='lent'));
+  } else {
+    loans = db.loans.filter(l=> (l.borrowerEmail===currentUser.email || l.ownerEmail===currentUser.email) && (l.status==='returned'||l.status==='declined'));
+  }
+  if(loans.length===0){
+    content.innerHTML = `<div class="empty">Nothing here yet. Books you borrow or lend will show up here.</div>`;
+    return;
+  }
+  content.innerHTML = `<div class="loan-list">${loans.map(l=>loanCardHtml(l, mode==='history' ? (l.ownerEmail===currentUser.email?'lending':'borrowing') : mode)).join('')}</div>`;
+}
+
+/* ---------------- Notifications ---------------- */
+function renderNotifications(){
+  const mine = db.notifications.filter(n=>n.email===currentUser.email);
+  const list = document.getElementById('notifList');
+  if(mine.length===0){
+    list.innerHTML = `<div class="empty">No notifications yet.</div>`;
+    return;
+  }
+  list.innerHTML = mine.map(n=>`<div class="notif-item"><span>${escapeHtml(n.text)}</span><span class="notif-time">${n.time}</span></div>`).join('');
+}
+
+/* ---------------- utils ---------------- */
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+boot();
+</script>
+
+<script>
+/* ============ Interactive 3D + slide deck layer (presentation only) ============ */
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- scroll reveal --- */
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:0.12});
+  function markReveals(){
+    document.querySelectorAll('.journey-step,.stat-card,.section-head,.book-card,.slides-sec .section-head')
+      .forEach((el,i)=>{
+        if(el.dataset.rev) return;
+        el.dataset.rev='1'; el.classList.add('reveal');
+        el.style.transitionDelay=(Math.min(i,6)*28)+'ms';
+        io.observe(el);
+      });
+  }
+  markReveals();
+  new MutationObserver(markReveals).observe(document.body,{childList:true,subtree:true});
+
+  /* --- pointer tilt on cards --- */
+  function bindTilt(el,max){
+    if(el.dataset.tilt) return; el.dataset.tilt='1';
+    let raf=null;
+    el.addEventListener('pointermove',(ev)=>{
+      if(raf) return;
+      const cx=ev.clientX, cy=ev.clientY;
+      raf=requestAnimationFrame(()=>{
+        raf=null;
+        const r=el.getBoundingClientRect();
+        const px=(cx-r.left)/r.width-0.5, py=(cy-r.top)/r.height-0.5;
+        el.style.transform=`perspective(900px) rotateY(${px*max}deg) rotateX(${-py*max}deg) translateY(-4px)`;
+      });
+    });
+    el.addEventListener('pointerleave',()=>{ el.style.transform=''; });
+  }
+  function bindAllTilts(){
+    if(reduce) return;
+    document.querySelectorAll('.book-card').forEach(el=>bindTilt(el,7));
+    document.querySelectorAll('.tilt3d').forEach(el=>bindTilt(el,6));
+  }
+  bindAllTilts();
+  new MutationObserver(bindAllTilts).observe(document.body,{childList:true,subtree:true});
+
+  /* --- hero book follows the cursor --- */
+  const book = document.getElementById('book3d');
+  if(book && !reduce){
+    let braf=null;
+    window.addEventListener('pointermove',(ev)=>{
+      if(braf) return;
+      const cx=ev.clientX, cy=ev.clientY;
+      braf=requestAnimationFrame(()=>{
+        braf=null;
+        const x=(cx/window.innerWidth-0.5), y=(cy/window.innerHeight-0.5);
+        book.style.transform=`rotateX(${8-y*16}deg) rotateY(${-26+x*26}deg)`;
+      });
+    },{passive:true});
+  }
+
+  /* --- 3D coverflow deck --- */
+  const track=document.getElementById('deckTrack');
+  if(track){
+    const slides=[...track.querySelectorAll('.slide')];
+    const dotsWrap=document.getElementById('deckDots');
+    let idx=0, timer=null;
+    slides.forEach((_,i)=>{
+      const b=document.createElement('button');
+      b.className='dot'; b.setAttribute('aria-label','Go to slide '+(i+1));
+      b.onclick=()=>{go(i);restart();};
+      dotsWrap.appendChild(b);
+    });
+    function layout(){
+      slides.forEach((s,i)=>{
+        const d=i-idx;
+        const abs=Math.abs(d);
+        s.style.transform=`translateX(${d*50}%) translateZ(${-abs*220}px) rotateY(${d*-26}deg) scale(${1-abs*0.05})`;
+        s.style.opacity= abs>2?0:1-abs*0.28;
+        s.style.filter= d===0?'none':'saturate(.75)';
+        s.style.zIndex=100-abs;
+        s.style.pointerEvents= abs>1?'none':'auto';
+        s.onclick=()=>{ if(d!==0){ go(i); restart(); } };
+      });
+      [...dotsWrap.children].forEach((d,i)=>d.classList.toggle('active',i===idx));
+    }
+    function go(i){ idx=(i+slides.length)%slides.length; layout(); }
+    function restart(){ if(reduce) return; clearInterval(timer); timer=setInterval(()=>go(idx+1),3600); }
+    document.getElementById('deckNext').onclick=()=>{go(idx+1);restart();};
+    document.getElementById('deckPrev').onclick=()=>{go(idx-1);restart();};
+    document.addEventListener('keydown',e=>{
+      if(document.querySelector('.modal-backdrop.active')) return;
+      if(e.key==='ArrowRight'){go(idx+1);restart();}
+      if(e.key==='ArrowLeft'){go(idx-1);restart();}
+    });
+    let sx=null;
+    const deck=document.getElementById('deck');
+    deck.addEventListener('pointerdown',e=>sx=e.clientX);
+    deck.addEventListener('pointerup',e=>{
+      if(sx===null) return;
+      const dx=e.clientX-sx; sx=null;
+      if(Math.abs(dx)>50){ go(idx+(dx<0?1:-1)); restart(); }
+    });
+    layout(); restart();
+  }
+
+  /* --- ticker --- */
+  const tt=document.getElementById('tickerTrack');
+  if(tt){
+    const items=['Search → Request → Borrow → Return','1 senior + 1 book = 1 fresher helped','Verified college emails only','No deposits · No fees','Trust scores build with every return','One campus, one shared shelf'];
+    tt.innerHTML=[...items,...items].map(t=>`<span>${t} &nbsp;•</span>`).join('');
+  }
+
+  /* --- animated stat count-up --- */
+  const statObserver=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const el=e.target; statObserver.unobserve(el);
+      const raw=el.textContent.trim(); const m=raw.match(/^(\d+)(.*)$/);
+      if(!m) return;
+      const end=parseInt(m[1],10), suffix=m[2]||''; const t0=performance.now();
+      (function step(now){
+        const p=Math.min((now-t0)/520,1);
+        el.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suffix;
+        if(p<1) requestAnimationFrame(step);
+      })(t0);
+    });
+  },{threshold:0.5});
+  function watchStats(){ document.querySelectorAll('.stat-num').forEach(el=>{ if(!el.dataset.cnt){el.dataset.cnt='1';statObserver.observe(el);} }); }
+  watchStats();
+  new MutationObserver(watchStats).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+(function(){
+  var layer=document.getElementById('floatLayer');
+  if(!layer) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var pal=[['#A9772E','#E9C079'],['#3F6D4E','#8FC0A9'],['#1C2541','#5C6BA0'],['#9B4444','#D98C8C'],['#2E6A7A','#87C2CE']];
+  var n=window.innerWidth<820?7:14;
+  var html='';
+  for(var i=0;i<n;i++){
+    var c=pal[i%pal.length];
+    var size=34+Math.random()*46;
+    var dur=26+Math.random()*26;
+    var tum=9+Math.random()*12;
+    html+='<div class="fbook" style="left:'+(Math.random()*96)+'%;width:'+size+'px;height:'+(size*1.35)+'px;'+
+      'animation-duration:'+dur+'s;animation-delay:-'+(Math.random()*dur)+'s;opacity:'+(0.35+Math.random()*0.45)+'">'+
+      '<div class="inner" style="animation-duration:'+tum+'s;--c1:'+c[0]+';--c2:'+c[1]+'">'+
+      '<i class="pages"></i><i class="cover"></i></div></div>';
+  }
+  layer.innerHTML=html;
+})();
+</script>
+
+<script>
+(function(){
+  var card=document.getElementById('loginCard');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(card && !reduce){
+    var raf=null,ev=null;
+    card.addEventListener('pointermove',function(e){
+      ev=e; if(raf) return;
+      raf=requestAnimationFrame(function(){
+        raf=null; var r=card.getBoundingClientRect();
+        var x=(ev.clientX-r.left)/r.width, y=(ev.clientY-r.top)/r.height;
+        card.style.transform='rotateY('+((x-.5)*8).toFixed(2)+'deg) rotateX('+((.5-y)*8).toFixed(2)+'deg) translateZ(8px)';
+        card.style.setProperty('--mx',(x*100)+'%'); card.style.setProperty('--my',(y*100)+'%');
+      });
+    });
+    card.addEventListener('pointerleave',function(){card.style.transform='';});
+  }
+  var ids=['loginName','loginEmail','loginPhone'];
+  var bar=document.getElementById('loginBar');
+  var emailHint=document.getElementById('emailHint');
+  function sync(){
+    var done=0;
+    ids.forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      var ok=el.value.trim().length>2 && (id!=='loginEmail'||el.value.indexOf('@')>0);
+      el.parentElement.classList.toggle('ok',ok); if(ok) done++;
+    });
+    var em=document.getElementById('loginEmail');
+    var emailVal=(em?em.value.trim():'').toLowerCase();
+    var emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal) && emailVal.endsWith('@bmu.edu.in');
+    if(emailHint) emailHint.classList.toggle('invalid', emailVal.length>3 && !emailOk);
+    if(bar) bar.style.width=(emailOk?100:Math.round(done/ids.length*60))+'%';
+  }
+  ids.forEach(function(id){var el=document.getElementById(id); if(el) el.addEventListener('input',sync);});
+  sync();
+  var btn=document.getElementById('loginBtn');
+  if(btn) btn.addEventListener('pointerdown',function(e){
+    var r=btn.getBoundingClientRect(), s=document.createElement('span');
+    s.className='ripple'; s.style.left=(e.clientX-r.left)+'px'; s.style.top=(e.clientY-r.top)+'px';
+    s.style.width=s.style.height='12px'; btn.appendChild(s); setTimeout(function(){s.remove();},600);
+  });
+  // Enter key submits
+  ids.concat(['loginYear']).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter'&&window.sendVerificationCode) window.sendVerificationCode(); });
+  });
+  var otpEl=document.getElementById('otpInput');
+  if(otpEl) otpEl.addEventListener('keydown',function(e){ if(e.key==='Enter'&&window.verifyCode) window.verifyCode(); });
+})();
+</script>
+</body>
+</html>
